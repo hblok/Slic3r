@@ -21,10 +21,12 @@ public:
         double tip_spacing {3};    ///< mm: no new tip where a branch passes within half of this
         double foot {1.5};         ///< mm added around branches on the first layer, to hold on
         double sliver {0.1};       ///< mm: undersides thinner than twice this are ignored
+        bool plate_only {false};   ///< start branches only where they can reach the build plate
     };
     TreeModel(const Settings &settings, std::unique_ptr<TipPlacer> tips, std::unique_ptr<Growth> growth);
     std::vector<Polygons> base(const std::vector<Slab> &slabs) const override;
     bool infill() const override { return false; }  // branches are tubes
+    double reach() const override { return settings.tip_spacing; }
 
 private:
     Settings settings;

@@ -111,6 +111,14 @@ public:
                                          const map<int, Polygons> &_interface,
                                          const PrintObject &object);
 
+    /// Support on the build plate only, for a model's support: remove what does not stand
+    /// on the plate.
+    void keep_grounded(const Support::Model &model,
+                       const vector<coordf_t> &support_z,
+                       map<coordf_t, Polygons> &contact,
+                       map<int, Polygons> &_interface,
+                       map<int, Polygons> &base);
+
     map<int, Polygons> generate_interface_layers(vector<coordf_t> support_z,
                                                  map<coordf_t, Polygons> contact,
                                                  map<coordf_t, Polygons> top);

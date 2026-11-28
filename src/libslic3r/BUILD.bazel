@@ -468,6 +468,7 @@ cc_library(
         ":pressure_regulator",
         ":print_config",
         ":slicing_adaptive",
+        ":support_grounded",
         ":support_model",
         ":support_models",
         ":surface_collection",
@@ -580,5 +581,13 @@ cc_library(
         ":support_model",
         ":tree_model",
     ],
+)
+
+cc_library(
+    name = "support_grounded",
+    srcs = ["Support/Grounded.cpp"],
+    hdrs = ["Support/Grounded.hpp"],
+    includes = ["."],
+    deps = [":geometry"],
 )
 

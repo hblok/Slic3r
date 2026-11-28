@@ -26,6 +26,7 @@ make_tree(const PrintObjectConfig &config, double width)
     tree.tip_radius = growth.tip_radius;
     tree.tip_spacing = std::max(1.0, config.support_material_tree_tip_spacing.value);
     tree.sliver = width / 4;
+    tree.plate_only = config.support_material_buildplate_only.value;
 
     return std::make_unique<TreeModel>(tree, std::make_unique<GridTips>(tree.tip_spacing),
         std::make_unique<MergingGrowth>(growth));

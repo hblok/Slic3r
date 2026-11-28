@@ -26,6 +26,8 @@ public:
     /// Whether the base areas get infill, or only their wall. (The first layer, rafts and
     /// contact areas are filled either way.)
     virtual bool infill() const { return true; }
+    /// How far a roof may reach out over what holds it, mm.
+    virtual double reach() const { return 3; }
 };
 
 }}

@@ -413,6 +413,58 @@ TEST(SupportMaterial, WithABrimNoTreeBranchStartsInTheAir) {
     EXPECT_LT(length_mm(diff_pl(second, union_(below))), 0.5);
 }
 
+namespace {
+
+/// A closed 20 x 20 mm room, 20 mm high: floor, walls 1.5 mm thick and ceiling.
+TriangleMesh room() {
+    const auto box = [](double x, double y, double z, double w, double d, double h) {
+        TriangleMesh mesh {TriangleMesh::make_cube(w, d, h)};
+        mesh.translate(x, y, z);
+        return mesh;
+    };
+    TriangleMesh mesh {box(0, 0, 0, 20, 20, 2)};
+    for (const TriangleMesh &part : {box(0, 0, 1.9, 1.5, 20, 16.2), box(0, 0, 1.9, 20, 1.5, 16.2),
+            box(0, 18.5, 1.9, 20, 1.5, 16.2), box(18.5, 0, 1.9, 1.5, 20, 16.2), box(0, 0, 18, 20, 20, 2)})
+        mesh.merge(part);
+    mesh.repair();
+    return mesh;
+}
+
+/// The length of support and interface paths inside the room, above its floor. The print
+/// is not processed as a whole, so overhang detection has not left out what lies over the
+/// floor: whatever "build plate only" has to remove is there to be removed.
+double support_in_the_room(const std::string &style, bool plate_only) {
+    auto config {Slic3r::Config::new_from_defaults()};
+    config->set("support_material", true);
+    config->set("support_material_style", style);
+    config->set("support_material_buildplate_only", plate_only);
+    config->set("dont_support_bridges", false);
+    Slic3r::Model model;
+    auto print {Slic3r::Test::init_print({room()}, model, config)};
+    PrintObject &object {*print->objects.front()};
+    object.generate_support_material();
+    // inside the walls
+    const BoundingBox box {object.layers.front()->slices.contours().front().bounding_box()};
+    const Polygons inside {offset(Polygons {box.polygon()}, -scale_(4))};
+    double length {0};
+    for (const SupportLayer *layer : object.support_layers)
+        if (layer->print_z > 3 && layer->print_z < 18) {
+            length += length_mm(intersection_pl(paths(layer->support_fills), inside));
+            length += length_mm(intersection_pl(paths(layer->support_interface_fills), inside));
+        }
+    return length;
+}
+
+} // namespace
+
+TEST(SupportMaterial, TreeFillsARoomWhenItMayStandOnTheModel) {
+    EXPECT_GT(support_in_the_room("tree", false), 100);
+}
+
+TEST(SupportMaterial, TreeLeavesARoomEmptyWithSupportOnTheBuildPlateOnly) {
+    EXPECT_LT(support_in_the_room("tree", true), 0.01);
+}
+
 TEST(SupportMaterial, TreeKeepsTheRaftSolid) {
     const Supported normal("normal", 3), tree("tree", 3);
     for (size_t i = 0; i < 3; ++i) {

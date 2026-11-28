@@ -32,6 +32,7 @@ one `Slab` per support layer; none of them knows about `Print` or `PrintObject`.
 | `Growth`, default `MergingGrowth` | how branches move, merge and thicken on the way down | another `Growth` |
 | `Obstacles` | where may a branch centre not be; from where can it still reach the plate | one implementation so far |
 | `TreeModel` | puts the three together and draws circles | |
+| `Grounded` | with support on the build plate only: what does not stand on the plate | used for every model |
 | `Models` | support style setting to model | |
 
 `GridTips`, `MergingGrowth` and `Obstacles` make the first tree: branches start on a grid
@@ -87,7 +88,11 @@ The part for the first print is
 
 * Never printed: tip size, tip spacing, tube strength and removal are guesses.
 * A branch that cannot get past the model comes down on it. With "support on build plate
-  only" that can still happen where the way around is too narrow.
+  only", tips are started only where the plate can be reached, and afterwards whatever
+  does not stand on the plate is removed, roofs included: those overhangs print without
+  support. (Until 2026-11-28 the tree ignored the setting; found by the owner with a boat
+  whose cabin got a tree on its floor.) Normal support can still leave a few floating
+  bits there.
 * Where a thick branch has no room beside the model, it is trimmed until it has moved away.
 * Nothing braces tall thin trunks; no smoothing of the branches.
 * Growth compares every pair of branches on every layer: fine for the models above, not

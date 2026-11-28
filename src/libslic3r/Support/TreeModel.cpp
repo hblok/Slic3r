@@ -46,9 +46,12 @@ TreeModel::plant(std::vector<Node> &nodes, const std::vector<Slab> &slabs, size_
             return node.at.distance_to(wanted) <= scale_(s.tip_spacing / 2);
         })};
         if (served) continue;
-        // beside the model if the spot itself is too close to it
-        const Point at {nearest_outside(obstacles.collision(i, s.tip_radius), wanted)};
-        if (at.distance_to(wanted) <= scale_(s.tip_spacing))
+        // Beside the model if the spot itself is too close to it; not so far that the tip
+        // could end up on the other side of a wall (the obstacles round radii up by 0.5).
+        const ExPolygons &closed {s.plate_only ? obstacles.avoidance(i, s.tip_radius)
+                                               : obstacles.collision(i, s.tip_radius)};
+        const Point at {nearest_outside(closed, wanted)};
+        if (at.distance_to(wanted) <= scale_(s.gap + s.tip_radius + 0.6))
             nodes.push_back(Node {at, s.tip_radius});
     }
 }

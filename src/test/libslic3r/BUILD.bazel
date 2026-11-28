@@ -528,3 +528,13 @@ cc_test(
     ],
 )
 
+cc_test(
+    name = "support_grounded_test",
+    size = "small",
+    srcs = ["support_grounded_test.cpp"],
+    deps = [
+        "//src/libslic3r:support_grounded",
+        "@googletest//:gtest_main",
+    ],
+)
+

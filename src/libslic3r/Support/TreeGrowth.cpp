@@ -40,6 +40,12 @@ MergingGrowth::steer(const Point &from, Point &to, double radius, double move, s
         if (from.distance_to(out) > move) return false;
         to = out;
     }
+    // a branch that can still reach the plate keeps to where it can, thick or thin
+    const ExPolygons &lifeline {obstacles.avoidance(i, this->settings.tip_radius)};
+    if (inside(lifeline, to)) {
+        const Point out {nearest_outside(lifeline, from)};
+        if (from.distance_to(out) <= 2 * move) to = towards(from, out, move);
+    }
     return true;
 }
 

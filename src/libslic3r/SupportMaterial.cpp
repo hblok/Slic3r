@@ -1,5 +1,6 @@
 #include "SupportMaterial.hpp"
 #include "Log.hpp"
+#include "Support/Grounded.hpp"
 #include "Support/Models.hpp"
 #include <cstdio>
 #include <cstdlib>
@@ -142,6 +143,12 @@ SupportMaterial::generate(PrintObject *object)
     clip_with_object(base, support_z, *object);
     if (!shape.empty())
         clip_with_shape(base, shape);
+
+    // A model's branches may come down on the model, and its roofs may have nothing under
+    // them: with support on the build plate only, none of that may stay.
+    // (The normal style builds straight down and is left as it was.)
+    if (model && object_config->support_material_buildplate_only.value)
+        keep_grounded(*model, support_z, contact, _interface, base);
 
     // Detect what part of base support layers are "reverse interfaces" because they
     // lie above object's top surfaces.
@@ -795,6 +802,31 @@ SupportMaterial::model_base_layers(const Support::Model &model,
         base[i] = diff(ps, roof, true);
     }
     return base;
+}
+
+void
+SupportMaterial::keep_grounded(const Support::Model &model,
+                               const vector<coordf_t> &support_z,
+                               map<coordf_t, Polygons> &contact,
+                               map<int, Polygons> &_interface,
+                               map<int, Polygons> &base)
+{
+    vector<Polygons> standing(support_z.size()), roofs(support_z.size());
+    for (size_t i = 0; i < support_z.size(); ++i) {
+        standing[i] = base[i];
+        if (contact.count(support_z[i]) > 0)
+            append_to(roofs[i], contact.at(support_z[i]));
+        if (_interface.count(i) > 0)
+            append_to(roofs[i], _interface.at(i));
+    }
+    Support::keep_grounded(standing, roofs, model.reach());
+    for (size_t i = 0; i < support_z.size(); ++i) {
+        base[i] = standing[i];
+        if (contact.count(support_z[i]) > 0)
+            contact[support_z[i]] = intersection(contact.at(support_z[i]), roofs[i]);
+        if (_interface.count(i) > 0)
+            _interface[i] = intersection(_interface.at(i), roofs[i]);
+    }
 }
 
 map<int, Polygons>
