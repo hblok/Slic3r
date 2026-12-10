@@ -17,9 +17,10 @@ Differences from the Perl GUI, to fix if they matter:
 
 To check:
 
-- Started with `--load file.ini`, the plater shows the file as the preset but the Print
-  Settings tab showed "- default -" and its values (seen 2026-11-28; not compared with
-  the Perl program)
+- [x] Started with `--load file.ini` (full config from `slic3r-cli --save`, absolute and relative
+      path): not reproducible 2026-12-10 under Xvfb. All four tabs show the file as the
+      preset with its values (fill density 37%, perimeters 4, filament 1.75). Seen
+      2026-11-28 before the preset fixes; no change needed. Not compared with the Perl program.
 
 ## Bugs
 
