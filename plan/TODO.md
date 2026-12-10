@@ -23,8 +23,8 @@ To check:
 
 ## Bugs
 
-- [ ] `Config::set` with text that is not a number throws, but leaves 0 in the option
-      (found 2026-11-28 porting the tests; `config_test.cpp`)
+- [x] `Config::set` with text that is not a number left 0 in the option; fixed 2026-12-10
+      (single-value deserialize parses into a temporary; test in `config_test.cpp`)
 
 ## Needs the printer
 

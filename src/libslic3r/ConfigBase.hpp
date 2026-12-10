@@ -156,8 +156,11 @@ class ConfigOptionFloat : public ConfigOptionSingle<double>
     
     bool deserialize(std::string str, bool append = false) override {
         std::istringstream iss(str);
-        iss >> this->value;
-        return !iss.fail();
+        auto parsed = this->value;  // a failed read zeroes its target, so keep the old value aside
+        iss >> parsed;
+        if (iss.fail()) return false;
+        this->value = parsed;
+        return true;
     };
 
     /// Floating point values we conpare within some small value for equality.
@@ -225,8 +228,11 @@ class ConfigOptionInt : public ConfigOptionSingle<int>
     
     bool deserialize(std::string str, bool append = false) override {
         std::istringstream iss(str);
-        iss >> this->value;
-        return !iss.fail();
+        auto parsed = this->value;  // a failed read zeroes its target, so keep the old value aside
+        iss >> parsed;
+        if (iss.fail()) return false;
+        this->value = parsed;
+        return true;
     };
 };
 
@@ -342,8 +348,11 @@ class ConfigOptionPercent : public ConfigOptionFloat
     bool deserialize(std::string str, bool append = false) {
         // don't try to parse the trailing % since it's optional
         std::istringstream iss(str);
-        iss >> this->value;
-        return !iss.fail();
+        auto parsed = this->value;  // a failed read zeroes its target, so keep the old value aside
+        iss >> parsed;
+        if (iss.fail()) return false;
+        this->value = parsed;
+        return true;
     };
 };
 
@@ -396,8 +405,11 @@ class ConfigOptionFloatOrPercent : public ConfigOptionPercent
     bool deserialize(std::string str, bool append = false) override {
         this->percent = str.find_first_of("%") != std::string::npos;
         std::istringstream iss(str);
-        iss >> this->value;
-        return !iss.fail();
+        auto parsed = this->value;  // a failed read zeroes its target, so keep the old value aside
+        iss >> parsed;
+        if (iss.fail()) return false;
+        this->value = parsed;
+        return true;
     };
 };
 

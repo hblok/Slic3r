@@ -50,10 +50,11 @@ TEST(Config, RefusesAValueOfTheWrongType) {
     EXPECT_FALSE(option<ConfigOptionBool>(config, "gcode_comments").getBool());
     EXPECT_THROW(config->set("gcode_comments", 1), BadOptionTypeException);
     EXPECT_THROW(config->set("bed_temperature", 5.5), BadOptionTypeException);
-    // A number does not keep its value: the refused text leaves 0 behind (plan/TODO.md).
-    // The Catch case of that name looks at a configuration nothing was set on.
+    // Refused text leaves the number as it was.
     EXPECT_THROW(config->set("perimeter_speed", "zzzz"), BadOptionTypeException);
-    EXPECT_EQ(Config::new_from_defaults()->getFloat("perimeter_speed"), 60.0);
+    EXPECT_EQ(config->getFloat("perimeter_speed"), 60.0);
+    EXPECT_THROW(config->set("bed_temperature", "zzzz"), BadOptionTypeException);
+    EXPECT_EQ(config->getInt("bed_temperature"), Config::new_from_defaults()->getInt("bed_temperature"));
 }
 
 TEST(Config, SetsNumbers) {
